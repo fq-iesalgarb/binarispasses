@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="ca" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Per què es creuen els nombres d'oxidació? · IES Algarb</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- KaTeX carregat de manera síncrona per evitar errors de renderització -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --pos: #f59e0b;
+      --pos-dark: #b45309;
+      --neg: #0ea5e9;
+      --neg-dark: #0369a1;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --ok: #4ade80;
+      --ok-bg: rgba(22, 163, 74, 0.2);
+      --err: #f87171;
+      --err-bg: rgba(220, 38, 38, 0.2);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    /* Capçalera */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    /* Barra de progrés per blocs */
+    .progress-wrap {
+      max-width: 900px;
+      margin: 0.85rem auto 0;
+      padding: 0 1rem;
+      width: 100%;
+    }
+    .block-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pos), var(--neg));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    /* Contenidor principal */
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      max-width: 780px;
+      width: 100%;
+      padding: 1.75rem;
+      animation: fadeSlide 0.3s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.65rem;
+      border-radius: 99px;
+      background: var(--surface-alt);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+    }
+    p.lead {
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Botons */
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.1s, background 0.2s, border-color 0.2s;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.82rem;
+    }
+
+    /* Visualitzacions atòmiques */
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0 1.25rem;
+      align-items: center;
+    }
+    .visual-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.5rem;
+    }
+    .symbol-hero {
+      font-size: 2.2rem;
+      font-weight: 800;
+      padding: 0.4rem 1.1rem;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      display: inline-block;
+    }
+    .symbol-pos { border-color: var(--pos); color: var(--pos-dark); }
+    html[data-theme="dark"] .symbol-pos { color: #fbbf24; }
+    .symbol-neg { border-color: var(--neg); color: var(--neg-dark); }
+    html[data-theme="dark"] .symbol-neg { color: #38bdf8; }
+
+    /* Opcions tipus test */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+    .opt-btn {
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-alt);
+    }
+    .opt-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .opt-btn.wrong {
+      border-color: var(--err);
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    /* Feedback */
+    .feedback {
+      margin-top: 1rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      line-height: 1.45;
+      border: 1px solid transparent;
+      display: none;
+    }
+    .feedback.show { display: block; animation: fadeSlide 0.25s ease; }
+    .feedback.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--text); }
+    .feedback.err { background: var(--err-bg); border-color: var(--err); color: var(--text); }
+
+    /* Trencaclosques i creuament */
+    .puzzle-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      margin: 1rem 0;
+    }
+    .ratio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      align-items: center;
+      margin: 1rem 0;
+    }
+    .ratio-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface-alt);
+      padding: 0.6rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .ratio-item input, .ratio-item select {
+      width: 66px;
+      padding: 0.4rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: center;
+    }
+
+    /* Animació creuament */
+    .cross-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      text-align: center;
+    }
+    .cross-diagram {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.2rem;
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 0.5rem 0;
+    }
+    .cross-el {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ox-tag {
+      font-size: 0.95rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      margin-bottom: 0.15rem;
+      animation: pulseOx 1.6s infinite;
+    }
+    .ox-pos { background: rgba(245,158,11,0.2); color: var(--pos-dark); }
+    html[data-theme="dark"] .ox-pos { color: #fbbf24; }
+    .ox-neg { background: rgba(14,165,233,0.2); color: var(--neg-dark); }
+    html[data-theme="dark"] .ox-neg { color: #38bdf8; }
+    @keyframes pulseOx {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    /* Navegació inferior */
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      gap: 0.75rem;
+    }
+
+    /* Formulari final */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+    .stat-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .input-text {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      margin: 0.4rem 0 0.85rem;
+    }
+
+    /* Mini taula periòdica SVG */
+    .mini-pt {
+      width: 100%;
+      max-width: 280px;
+    }
+    .pt-cell { fill: var(--surface); stroke: var(--border); stroke-width: 0.8; }
+    .pt-highlight { fill: var(--primary); stroke: var(--primary); }
+    .pt-arrow { stroke: #ef4444; stroke-width: 2.5; fill: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-title">IES Algarb</span>
+        <span class="brand-sub">Departament de Física i Química · 3r d'ESO</span>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vTqkfTBPyggRN07GyP-b8o19mskh9MF1z2BDWxeXeMAZdtHWCpmCoebgezbSWoE3cK4cx9_J1DTBu5-/pubhtml?gid=1821748432&single=true" target="_blank" rel="noopener noreferrer">📊 Taula periòdica ↗</a>
+        <button class="btn btn-sm" id="btnTheme" type="button" aria-label="Canvia el tema">🌙 Mode fosc</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="block-meta">
+      <span id="blockLabel">Bloc 1 · El nombre d'oxidació</span>
+      <span id="stepCounter">1 / 22</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <main>
+    <section class="card" id="stage"></section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓ GENERAL I FUNCIONS KATEX (mInline / mBlock)
+    // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzygUGoYMDsYEpqNaMDnZoYkoR5m10a3GTmJWH09GAv7xVZTc7cE37MMDiWJSf-ZvGM/exec";
+    const PT_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTqkfTBPyggRN07GyP-b8o19mskh9MF1z2BDWxeXeMAZdtHWCpmCoebgezbSWoE3cK4cx9_J1DTBu5-/pubhtml?gid=1821748432&single=true";
+
+    function mInline(latex) {
+      if (window.katex) {
+        return katex.renderToString(latex, { displayMode: false, throwOnError: false });
+      }
+      return latex;
+    }
+    function mBlock(latex) {
+      if (window.katex) {
+        return katex.renderToString(latex, { displayMode: true, throwOnError: false });
+      }
+      return latex;
+    }
+
+    // =========================================================================
+    // ESTAT DE LA LLIÇÓ
+    // =========================================================================
+    let currentIndex = 0;
+    let totalMistakes = 0;
+    const mistakeLog = [];
+    const completedSteps = new Set();
+
+    // =========================================================================
+    // GENERADORS VISUALS SVG (Bohr, Mini Taula Periòdica i Peces Trencaclosques)
+    // =========================================================================
+    function svgBohr(symbol, shells) {
+      const cx = 95, cy = 95;
+      const radii = [26, 48, 70];
+      let svg = `<svg viewBox="0 0 190 190" width="180" height="180" aria-label="Model de Bohr de ${symbol}">`;
+      shells.forEach((count, i) => {
+        const r = radii[i];
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+        for (let k = 0; k < count; k++) {
+          const angle = (2 * Math.PI * k) / count - Math.PI / 2;
+          const x = cx + r * Math.cos(angle);
+          const y = cy + r * Math.sin(angle);
+          const isValence = i === shells.length - 1;
+          svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isValence ? 5.2 : 4.2}" fill="${isValence ? 'var(--pos)' : 'var(--primary)'}"/>`;
+        }
+      });
+      svg += `<circle cx="${cx}" cy="${cy}" r="14" fill="var(--primary)"/>`;
+      svg += `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">${symbol}</text>`;
+      svg += `</svg>`;
+      return svg;
+    }
+
+    // Posicions simplificades (fila 1..4, col 1..18)
+    const PT_POS = {
+      Na: [3, 1], Be: [2, 2], B: [2, 13], F: [2, 17], O: [2, 16], Si: [3, 14], N: [2, 15]
+    };
+
+    function svgMiniPT(highlightEl, showArrow = false) {
+      const cw = 13, ch = 13, gap = 1.5;
+      let svg = `<svg class="mini-pt" viewBox="0 0 ${18 * (cw + gap) + 4} ${4 * (ch + gap) + 12}" aria-label="Posició a la taula periòdica">`;
+      for (let r = 1; r <= 4; r++) {
+        for (let c = 1; c <= 18; c++) {
+          if (r === 1 && c > 1 && c < 18) continue;
+          if ((r === 2 || r === 3) && c > 2 && c < 13) continue;
+          const x = (c - 1) * (cw + gap) + 2;
+          const y = (r - 1) * (ch + gap) + 4;
+          const isHit = highlightEl && PT_POS[highlightEl] && PT_POS[highlightEl][0] === r && PT_POS[highlightEl][1] === c;
+          svg += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="2" class="${isHit ? 'pt-highlight' : 'pt-cell'}"/>`;
+          if (isHit) {
+            svg += `<text x="${x + cw / 2}" y="${y + ch / 2 + 3}" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold">${highlightEl}</text>`;
+          }
+        }
+      }
+      if (showArrow) {
+        svg += `<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ef4444"/></marker></defs>`;
+        svg += `<line x1="25" y1="54" x2="232" y2="20" class="pt-arrow" marker-end="url(#arr)"/>`;
+      }
+      svg += `</svg>`;
+      return svg;
+    }
+
+    // Peça de trencaclosques positiva (taronja, n sortints a la dreta)
+    function svgPiecePos(symbol, n, joined = false) {
+      const h = Math.max(54, n * 38 + 16);
+      const step = (h - 16) / n;
+      let d = `M 6 6 H 96 `;
+      for (let i = 0; i < n; i++) {
+        const yMid = 6 + 8 + step * i + step / 2;
+        d += `V ${yMid - 8} A 8 8 0 0 1 96 ${yMid + 8} `;
+      }
+      d += `V ${h - 6} H 6 Z`;
+      const margin = joined ? 'margin-right:-1px;' : '';
+      return `<svg width="110" height="${h}" viewBox="0 0 110 ${h}" style="${margin}display:block;">
+        <path d="${d}" fill="#f59e0b" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="48" y="${h / 2 + 6}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${symbol}</text>
+      </svg>`;
+    }
+
+    // Peça de trencaclosques negativa (blava, n indentacions cap a dins a l'esquerra)
+    function svgPieceNeg(symbol, n) {
+      const h = Math.max(54, n * 38 + 16);
+      const step = (h - 16) / n;
+      let d = `M 14 6 H 114 V ${h - 6} H 14 `;
+      for (let i = n - 1; i >= 0; i--) {
+        const yMid = 6 + 8 + step * i + step / 2;
+        // sweep-flag = 0 dibuixa l'arc cap a la dreta (cap a dins)
+        d += `V ${yMid + 8} A 8 8 0 0 0 14 ${yMid - 8} `;
+      }
+      d += `Z`;
+      return `<svg width="120" height="${h}" viewBox="0 0 120 ${h}" style="display:block;">
+        <path d="${d}" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="66" y="${h / 2 + 6}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${symbol}</text>
+      </svg>`;
+    }
+
+    function svgJoinedCompound(elA, oxA, countA, elB, oxB, countB) {
+      let left = '';
+      for (let i = 0; i < countA; i++) left += svgPiecePos(elA, oxA, true);
+      let right = '';
+      for (let i = 0; i < countB; i++) right += svgPieceNeg(elB, oxB);
+      return `<div style="display:flex;align-items:center;justify-content:center;gap:0;">
+        <div style="display:flex;flex-direction:column;gap:0;">${left}</div>
+        <div style="display:flex;flex-direction:column;gap:0;">${right}</div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // DEFINICIÓ DE LES 22 PANTALLES (Tots els textos amb KaTeX dins funcions)
+    // =========================================================================
+    const steps = [
+      // BLOC 1
+      {
+        block: "Bloc 1 · El nombre d'oxidació",
+        type: "info",
+        title: "Què és el nombre d'oxidació?",
+        render: () => `
+          <p class="lead">El <strong>nombre d'oxidació</strong> és la càrrega amb què un element "es vol quedar" per aconseguir la configuració d'octet.</p>
+          <div class="visual-grid">
+            <div class="visual-box">${svgBohr('Na', [2, 8, 1])}<span class="muted">${mInline('1s^2\\,2s^2\\,2p^6\\,3s^1')}</span></div>
+            <div class="visual-box">${svgMiniPT('Na')}<span class="muted">Posició del sodi (Grup 1)</span></div>
+          </div>
+          <p class="lead">El sodi té nombre d'oxidació <strong>${mInline('+1')}</strong> perquè vol perdre el seu electró de valència i quedar amb vuit electrons a la segona capa (configuració d'octet).</p>
+          <div style="text-align:center;margin:0.75rem 0;">
+            <span class="symbol-hero symbol-pos">${mInline('\\overset{+1}{\\text{Na}}')}</span>
+            <p class="muted" style="margin-top:0.4rem;">Aquest ${mInline('+1')} indica que el sodi vol perdre un electró.</p>
+          </div>
+        `
+      },
+      {
+        block: "Bloc 1 · El nombre d'oxidació",
+        type: "mcq",
+        id: "ox_Be",
+        title: "El beril·li (Be)",
+        prompt: () => `
+          <div class="visual-grid">
+            <div class="visual-box">${svgBohr('Be', [2, 2])}<span class="muted">${mInline('1s^2\\,2s^2')}</span></div>
+            <div class="visual-box">${svgMiniPT('Be')}<span class="muted">Posició del beril·li (Grup 2)</span></div>
+          </div>
+          <p class="lead">Quin és l'estat d'oxidació del beril·li?</p>`,
+        options: ["−2", "−1", "+1", "+2"],
+        answer: "+2",
+        okMsg: () => `Exacte! Perd els 2 electrons de la segona capa i es queda amb càrrega ${mInline('+2')}: <div style="margin-top:0.5rem;text-align:center;"><span class="symbol-hero symbol-pos">${mInline('\\overset{+2}{\\text{Be}}')}</span></div>`,
+        errMsg: (choice) => choice.startsWith("−")
+          ? "Recorda: si perd electrons es queda amb càrrega positiva. Què li és més fàcil, perdre'n 2 o guanyar-ne 6?"
+          : "Si només en perd 1, encara li'n queda 1 electró solt a la segona capa!"
+      },
+      {
+        block: "Bloc 1 · El nombre d'oxidació",
+        type: "mcq",
+        id: "ox_B",
+        title: "El bor (B)",
+        prompt: () => `
+          <div class="visual-grid">
+            <div class="visual-box">${svgBohr('B', [2, 3])}<span class="muted">${mInline('1s^2\\,2s^2\\,2p^1')}</span></div>
+            <div class="visual-box">${svgMiniPT('B')}<span class="muted">Posició del bor (Grup 13)</span></div>
+          </div>
+          <p class="lead">Quin és l'estat d'oxidació del bor?</p>`,
+        options: ["−3", "+1", "+3", "+5"],
+        answer: "+3",
+        okMsg: () => `Molt bé! El bor prefereix cedir els seus 3 electrons de valència (${mInline('+3')}) abans que guanyar-ne 5: <div style="margin-top:0.5rem;text-align:center;"><span class="symbol-hero symbol-pos">${mInline('\\overset{+3}{\\text{B}}')}</span></div>`,
+        errMsg: () => "Observa la segona capa: té 3 electrons. Li és més fàcil perdre'ls (càrrega positiva) que guanyar-ne 5."
+      },
+      {
+        block: "Bloc 1 · El nombre d'oxidació",
+        type: "mcq",
+        id: "ox_F",
+        title: "El fluor (F)",
+        prompt: () => `
+          <div class="visual-grid">
+            <div class="visual-box">${svgBohr('F', [2, 7])}<span class="muted">${mInline('1s^2\\,2s^2\\,2p^5')}</span></div>
+            <div class="visual-box">${svgMiniPT('F')}<span class="muted">Posició del fluor (Grup 17)</span></div>
+          </div>
+          <p class="lead">Quin és l'estat d'oxidació del fluor?</p>`,
+        options: ["−2", "−1", "+1", "+7"],
+        answer: "−1",
+        okMsg: () => `Perfecte! Només li falta 1 electró per completar l'octet; en guanyar-ne un, la seva càrrega és ${mInline('-1')}: <div style="margin-top:0.5rem;text-align:center;"><span class="symbol-hero symbol-neg">${mInline('\\overset{-1}{\\text{F}}')}</span></div>`,
+        errMsg: () => "Té 7 electrons a la segona capa. És molt més fàcil guanyar-ne 1 (càrrega negativa) que perdre'n 7!"
+      },
+      {
+        block: "Bloc 1 · El nombre d'oxidació",
+        type: "mcq",
+        id: "ox_O",
+        title: "L'oxigen (O)",
+        prompt: () => `
+          <div class="visual-grid">
+            <div class="visual-box">${svgBohr('O', [2, 6])}<span class="muted">${mInline('1s^2\\,2s^2\\,2p^4')}</span></div>
+            <div class="visual-box">${svgMiniPT('O')}<span class="muted">Posició de l'oxigen (Grup 16)</span></div>
+          </div>
+          <p class="lead">Quin és l'estat d'oxidació de l'oxigen?</p>`,
+        options: ["−2", "−1", "+2", "+6"],
+        answer: "−2",
+        okMsg: () => `Així és! Necessita guanyar 2 electrons per arribar a 8 a la segona capa, així que queda amb càrrega ${mInline('-2')}: <div style="margin-top:0.5rem;text-align:center;"><span class="symbol-hero symbol-neg">${mInline('\\overset{-2}{\\text{O}}')}</span></div>`,
+        errMsg: () => "Compta els electrons de la segona capa (6). Quants electrons li falten per arribar a 8?"
+      },
+      {
+        block: "Bloc 1 · El nombre d'oxidació",
+        type: "info",
+        title: "La taula periòdica dels nombres d'oxidació",
+        render: () => `
+          <p class="lead">Per motius que queden fora dels continguts de 3r d'ESO, hi ha elements que tenen <strong>diversos nombres d'oxidació</strong>.</p>
+          <p class="lead">A la nostra taula periòdica, els nombres que estan <strong>a dalt de cada grup</strong> són comuns a tots els elements d'aquell grup, mentre que els que es troben <strong>a dins les cel·les</strong> són només per a aquell element.</p>
+          <div class="visual-box" style="margin:1rem 0;">
+            <p>Exemple: el carboni (<strong>C</strong>) pot tenir nombres d'oxidació ${mInline('+2, +4, -4')}, mentre que el germani (<strong>Ge</strong>) només té ${mInline('+2')} i ${mInline('+4')}.</p>
+            <a class="btn btn-primary btn-sm" href="${PT_URL}" target="_blank" rel="noopener noreferrer" style="margin-top:0.5rem;">📊 Obre la taula periòdica en una pestanya nova ↗</a>
+          </div>
+        `
+      },
+
+      // BLOC 2
+      {
+        block: "Bloc 2 · Electronegativitat",
+        type: "info",
+        title: "Què és l'electronegativitat?",
+        render: () => `
+          <p class="lead">L'electronegativitat és una propietat que es refereix a les <strong>"ganes"</strong> que té un determinat element d'aconseguir electrons. Per tant, aquells elements que en realitat se'n volen desfer són poc electronegatius; els que volen aconseguir-ne, són molt electronegatius.</p>
+          <div class="visual-grid" style="margin-top:1.25rem;">
+            <div class="visual-box">
+              <span class="symbol-hero symbol-pos">${mInline('\\overset{+1}{\\text{Na}}')}</span>
+              <span class="muted">Poc electronegatiu</span>
+            </div>
+            <div class="visual-box" style="border-color:var(--neg);">
+              <span class="symbol-hero symbol-neg">${mInline('\\overset{-1}{\\text{F}}')}</span>
+              <strong>Més electronegatiu!</strong>
+            </div>
+          </div>
+        `
+      },
+      {
+        block: "Bloc 2 · Electronegativitat",
+        type: "mcq",
+        id: "en_Be_F",
+        title: "Quin és més electronegatiu?",
+        prompt: () => `
+          <p class="lead">Entre aquests dos elements, quin té més ganes d'aconseguir electrons?</p>
+          <div class="visual-grid">
+            <div class="visual-box"><span class="symbol-hero symbol-pos">${mInline('\\overset{+2}{\\text{Be}}')}</span></div>
+            <div class="visual-box"><span class="symbol-hero symbol-neg">${mInline('\\overset{-1}{\\text{F}}')}</span></div>
+          </div>`,
+        options: ["Be", "F"],
+        answer: "F",
+        okMsg: () => `Correcte! El fluor (${mInline('-1')}) vol guanyar electrons, mentre que el beril·li (${mInline('+2')}) se'n vol desfer.`,
+        errMsg: () => `Fixa't en el signe: el beril·li (${mInline('+2')}) vol perdre electrons, no guanyar-ne!`
+      },
+      {
+        block: "Bloc 2 · Electronegativitat",
+        type: "mcq",
+        id: "en_Na_O",
+        title: "Quin és més electronegatiu?",
+        prompt: () => `
+          <p class="lead">Ara compara el sodi i l'oxigen:</p>
+          <div class="visual-grid">
+            <div class="visual-box"><span class="symbol-hero symbol-pos">${mInline('\\overset{+1}{\\text{Na}}')}</span></div>
+            <div class="visual-box"><span class="symbol-hero symbol-neg">${mInline('\\overset{-2}{\\text{O}}')}</span></div>
+          </div>`,
+        options: ["Na", "O"],
+        answer: "O",
+        okMsg: () => `Molt bé! L'oxigen (${mInline('-2')}) vol guanyar electrons, així que és molt més electronegatiu que el sodi (${mInline('+1')}).`,
+        errMsg: () => `El sodi (${mInline('+1')}) vol cedir electrons; l'oxigen (${mInline('-2')}) vol capturar-ne!`
+      },
+      {
+        block: "Bloc 2 · Electronegativitat",
+        type: "mcq",
+        id: "en_O_F",
+        title: "Un cas interessant: O vs. F",
+        prompt: () => `
+          <p class="lead">I si els dos volen guanyar electrons, quin és més electronegatiu?</p>
+          <div class="visual-grid">
+            <div class="visual-box"><span class="symbol-hero symbol-neg">${mInline('\\overset{-2}{\\text{O}}')}</span></div>
+            <div class="visual-box"><span class="symbol-hero symbol-neg">${mInline('\\overset{-1}{\\text{F}}')}</span></div>
+          </div>`,
+        options: ["O", "F"],
+        answer: "F",
+        okMsg: () => `Excel·lent! El fluor només necessita 1 electró per completar l'octet: està "a punt" d'aconseguir-ho i per això té més electronegativitat.`,
+        errMsg: () => `L'oxigen vol dos electrons, i això és més difícil que aconseguir-ne un sol. Per això el fluor, que està més a prop dels gasos nobles (només en necessita un), és més electronegatiu: està "a punt" d'aconseguir la configuració d'octet.`
+      },
+      {
+        block: "Bloc 2 · Electronegativitat",
+        type: "mcq",
+        id: "en_Si_N",
+        title: "L'ordre a la taula periòdica",
+        prompt: () => `
+          <p class="lead">L'ordre d'electronegativitat és el que mostra la fletxa: comença a l'element més electronegatiu de tots (el fluor) i va cap a elements progressivament menys electronegatius.</p>
+          <div class="visual-box" style="margin:0.75rem 0;">${svgMiniPT('F', true)}</div>
+          <p class="lead">Quin element és més electronegatiu: el silici (${mInline('\\text{Si}')}) o el nitrogen (${mInline('\\text{N}')})?</p>`,
+        options: ["Si", "N"],
+        answer: "N",
+        okMsg: () => `Exacte! El nitrogen (${mInline('\\text{N}')}) està molt més a prop del fluor (dalt a la dreta) que el silici (${mInline('\\text{Si}')}).`,
+        errMsg: () => `Pots obrir la taula periòdica (botó superior) per mirar qui està més a prop del fluor: el nitrogen o el silici?`
+      },
+
+      // BLOC 3
+      {
+        block: "Bloc 3 · El trencaclosques dels compostos binaris",
+        type: "info",
+        title: "Com es combinen els elements?",
+        render: () => `
+          <p class="lead">Ja sabem què és el <strong>nombre d'oxidació</strong> (la càrrega amb què "es vol quedar" cada element) i l'<strong>electronegativitat</strong> (les ganes que té un element de guanyar electrons).</p>
+          <p class="lead">Ara descobrirem les proporcions en què reaccionen els elements per formar <strong>compostos binaris</strong> i per què la regla diu que "creuem els nombres d'oxidació".</p>
+        `
+      },
+      {
+        block: "Bloc 3 · El trencaclosques dels compostos binaris",
+        type: "puzzle",
+        id: "pz_Na_O",
+        title: "Sodi (Na) i Oxigen (O)",
+        elA: "Na", oxA: 1, elB: "O", oxB: 2,
+        ansA: 2, ansB: 1,
+        formulaLatex: "\\text{Na}_2\\text{O}",
+        explain: () => `Necessitam <strong>2 àtoms de sodi</strong> (${mInline('+1')} cadascun) per encaixar amb <strong>1 àtom d'oxigen</strong> (${mInline('-2')}). Fixa't que és equivalent a <strong>creuar els nombres d'oxidació sense signe</strong> i no escriure el número 1 (igual com en matemàtiques).`
+      },
+      {
+        block: "Bloc 3 · El trencaclosques dels compostos binaris",
+        type: "puzzle",
+        id: "pz_Be_F",
+        title: "Beril·li (Be) i Fluor (F)",
+        elA: "Be", oxA: 2, elB: "F", oxB: 1,
+        ansA: 1, ansB: 2,
+        formulaLatex: "\\text{BeF}_2",
+        explain: () => `Un àtom de beril·li (${mInline('+2')}) ofereix 2 electrons, així que necessita <strong>2 àtoms de fluor</strong> (${mInline('-1')} cadascun). Creuant els nombres sense signe obtenim ${mInline('\\text{BeF}_2')}.`
+      },
+      {
+        block: "Bloc 3 · El trencaclosques dels compostos binaris",
+        type: "puzzle",
+        id: "pz_Be_O",
+        title: "Beril·li (Be) i Oxigen (O)",
+        elA: "Be", oxA: 2, elB: "O", oxB: 2,
+        ansA: 1, ansB: 1,
+        formulaLatex: "\\text{BeO}",
+        explain: () => `<strong>Simplificació!</strong> No té sentit dir "cada 2 àtoms de beril·li es combinen amb 2 àtoms d'oxigen": és més simple dir que <strong>1 àtom de Be es combina amb 1 àtom d'O</strong> (${mInline('\\text{Be}_2\\text{O}_2 \\rightarrow \\text{BeO}')}).`
+      },
+      {
+        block: "Bloc 3 · El trencaclosques dels compostos binaris",
+        type: "puzzle",
+        id: "pz_Be_N",
+        title: "Beril·li (Be) i Nitrogen (N)",
+        elA: "Be", oxA: 2, elB: "N", oxB: 3,
+        ansA: 3, ansB: 2,
+        formulaLatex: "\\text{Be}_3\\text{N}_2",
+        explain: () => `Per quadrar les peces necessitam <strong>3 àtoms de beril·li</strong> (${mInline('3 \\times 2 = 6')} electrons cedits) i <strong>2 àtoms de nitrogen</strong> (${mInline('2 \\times 3 = 6')} electrons acceptats).`
+      },
+      {
+        block: "Bloc 3 · El trencaclosques dels compostos binaris",
+        type: "puzzle",
+        id: "pz_Fe_C",
+        title: "Ferro (Fe) i Carboni (C)",
+        elA: "Fe", oxA: 2, elB: "C", oxB: 4,
+        ansA: 2, ansB: 1,
+        formulaLatex: "\\text{Fe}_2\\text{C}",
+        explain: () => `Un altre cas de <strong>simplificació</strong>: si creuam ${mInline('+2')} i ${mInline('-4')} obtenim ${mInline('\\text{Fe}_4\\text{C}_2')}, que dividit per 2 dona la proporció real mínima: ${mInline('\\text{Fe}_2\\text{C}')}.`
+      },
+
+      // BLOC 4
+      {
+        block: "Bloc 4 · Pràctica autònoma",
+        type: "formula",
+        id: "fm_K_Cl",
+        title: "Sense pistes: Potassi i Clor",
+        elA: "K", oxA: "+1", elB: "Cl", oxB: "−1",
+        ansA: 1, ansB: 1,
+        formulaLatex: "\\text{KCl}",
+        okMsg: () => `Perfecte! ${mInline('+1')} i ${mInline('-1')} es compensen directament, i els 1 no s'escriuen: ${mInline('\\text{KCl}')}.`
+      },
+      {
+        block: "Bloc 4 · Pràctica autònoma",
+        type: "formula",
+        id: "fm_Mg_Br",
+        title: "Sense pistes: Magnesi i Brom",
+        elA: "Mg", oxA: "+2", elB: "Br", oxB: "−1",
+        ansA: 1, ansB: 2,
+        formulaLatex: "\\text{MgBr}_2",
+        okMsg: () => `Molt bé! Creuant els nombres sense signe obtenim ${mInline('\\text{MgBr}_2')}.`
+      },
+      {
+        block: "Bloc 4 · Pràctica autònoma",
+        type: "formula",
+        id: "fm_Ni_C",
+        title: "Sense pistes: Níquel i Carboni",
+        elA: "Ni", oxA: "+3", elB: "C", oxB: "−4",
+        ansA: 4, ansB: 3,
+        formulaLatex: "\\text{Ni}_4\\text{C}_3",
+        okMsg: () => `Excel·lent! Creuant ${mInline('+3')} i ${mInline('-4')} (no es pot simplificar) tenim ${mInline('\\text{Ni}_4\\text{C}_3')}.`
+      },
+      {
+        block: "Bloc 4 · Pràctica autònoma",
+        type: "formula",
+        id: "fm_Co_N",
+        title: "Sense pistes: Cobalt i Nitrogen",
+        elA: "Co", oxA: "+3", elB: "N", oxB: "−3",
+        ansA: 1, ansB: 1,
+        formulaLatex: "\\text{CoN}",
+        okMsg: () => `Brillant! ${mInline('\\text{Co}_3\\text{N}_3')} se simplifica a ${mInline('\\text{CoN}')}.`
+      },
+      {
+        block: "Bloc 4 · Resum i enviament",
+        type: "summary",
+        title: "Enhorabona! Has completat la lliçó"
+      }
+    ];
+
+    // =========================================================================
+    // RENDERITZACIÓ DE CADA PANTALLA
+    // =========================================================================
+    const stage = document.getElementById("stage");
+    const blockLabel = document.getElementById("blockLabel");
+    const stepCounter = document.getElementById("stepCounter");
+    const progressFill = document.getElementById("progressFill");
+
+    function renderStep() {
+      const s = steps[currentIndex];
+      blockLabel.textContent = s.block;
+      stepCounter.textContent = `${currentIndex + 1} / ${steps.length}`;
+      progressFill.style.width = `${((currentIndex + 1) / steps.length) * 100}%`;
+
+      let html = `<span class="badge">${s.block}</span><h1>${s.title}</h1>`;
+
+      if (s.type === "info") {
+        html += s.render();
+        completedSteps.add(currentIndex);
+      } else if (s.type === "mcq") {
+        html += s.prompt();
+        html += `<div class="options-grid" id="optGrid">`;
+        s.options.forEach(opt => {
+          html += `<button class="opt-btn" type="button" data-val="${opt}">${opt}</button>`;
+        });
+        html += `</div><div class="feedback" id="fb"></div>`;
+      } else if (s.type === "puzzle") {
+        html += `
+          <p class="lead">Observa les peces del trencaclosques: quants àtoms de <strong>${s.elA}</strong> s'ajuntaran amb quants àtoms de <strong>${s.elB}</strong>?</p>
+          <div class="puzzle-stage">
+            <div style="text-align:center;">
+              <div style="margin-bottom:0.35rem;font-weight:700;">${mInline(`\\overset{+${s.oxA}}{\\text{${s.elA}}}`)}</div>
+              ${svgPiecePos(s.elA, s.oxA)}
+            </div>
+            <div style="font-size:1.8rem;font-weight:800;color:var(--text-muted);">+</div>
+            <div style="text-align:center;">
+              <div style="margin-bottom:0.35rem;font-weight:700;">${mInline(`\\overset{-${s.oxB}}{\\text{${s.elB}}}`)}</div>
+              ${svgPieceNeg(s.elB, s.oxB)}
+            </div>
+          </div>
+          <div class="ratio-controls">
+            <div class="ratio-item">${s.elA}: <input type="number" id="inA" min="1" max="6" value="1" /></div>
+            <div class="ratio-item">${s.elB}: <input type="number" id="inB" min="1" max="6" value="1" /></div>
+            <button class="btn btn-primary" id="btnCheck" type="button">Comprova</button>
+          </div>
+          <div class="feedback" id="fb"></div>
+          <div id="puzzleReveal"></div>
+        `;
+      } else if (s.type === "formula") {
+        html += `
+          <p class="lead">Sense pistes de trencaclosques! Escriu els subíndexs de la fórmula resultant (posa <strong>1</strong> si no s'ha d'escriure cap nombre):</p>
+          <div style="text-align:center;margin:1rem 0;">
+            <span class="symbol-hero symbol-pos" style="margin-right:0.5rem;">${mInline(`\\overset{${s.oxA}}{\\text{${s.elA}}}`)}</span>
+            <span class="symbol-hero symbol-neg">${mInline(`\\overset{${s.oxB}}{\\text{${s.elB}}}`)}</span>
+          </div>
+          <div class="ratio-controls">
+            <div class="ratio-item">${s.elA}<input type="number" id="inA" min="1" max="6" value="1" /></div>
+            <div class="ratio-item">${s.elB}<input type="number" id="inB" min="1" max="6" value="1" /></div>
+            <button class="btn btn-primary" id="btnCheck" type="button">Comprova</button>
+          </div>
+          <div class="feedback" id="fb"></div>
+        `;
+      } else if (s.type === "summary") {
+        const nota = Math.max(6, 10 - totalMistakes * 0.15).toFixed(2).replace('.', ',');
+        html += `
+          <div class="visual-box" style="text-align:left;align-items:flex-start;margin-bottom:1rem;">
+            <p><strong>1. Nombre d'oxidació:</strong> La càrrega amb què un element es vol quedar per assolir l'octet. Els pots consultar a la <a href="${PT_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;">taula periòdica ↗</a>.</p>
+            <p><strong>2. Electronegativitat:</strong> Les ganes d'un element de guanyar electrons (màxima al fluor ${mInline('\\text{F}')}).</p>
+            <p><strong>3. Composts binaris:</strong> Creuam els nombres d'oxidació <em>sense signe</em>, no escrivim mai el número ${mInline('1')} i <strong>simplificam sempre</strong> que es pugui.</p>
+          </div>
+          <div class="summary-stats">
+            <div class="stat-tile"><div class="muted">Errades totals</div><div class="stat-value">${totalMistakes}</div></div>
+            <div class="stat-tile"><div class="muted">Nota / 10</div><div class="stat-value">${nota}</div></div>
+          </div>
+          <label for="studentName"><strong>Introdueix el teu nom i llinatges per enregistrar la tasca:</strong></label>
+          <input type="text" id="studentName" class="input-text" placeholder="Ex: Maria Martí Serra" />
+          <button class="btn btn-primary" id="btnSend" type="button" style="width:100%;">📩 Envia els resultats</button>
+          <div class="feedback" id="fbSend"></div>
+        `;
+        completedSteps.add(currentIndex);
+      }
+
+      const canGoNext = completedSteps.has(currentIndex);
+      html += `
+        <div class="nav-footer">
+          <button class="btn" id="btnPrev" type="button" ${currentIndex === 0 ? 'disabled' : ''}>← Anterior</button>
+          ${currentIndex < steps.length - 1
+            ? `<button class="btn btn-primary" id="btnNext" type="button" ${canGoNext ? '' : 'disabled'}>Següent →</button>`
+            : `<button class="btn" type="button" onclick="location.reload()">↺ Torna a començar</button>`}
+        </div>
+      `;
+
+      stage.innerHTML = html;
+      wireEvents(s);
+    }
+
+    function wireEvents(s) {
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      if (btnPrev) btnPrev.onclick = () => { currentIndex--; renderStep(); };
+      if (btnNext) btnNext.onclick = () => { currentIndex++; renderStep(); };
+
+      if (s.type === "mcq") {
+        const fb = document.getElementById("fb");
+        document.querySelectorAll(".opt-btn").forEach(btn => {
+          btn.onclick = () => {
+            const val = btn.dataset.val;
+            document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("wrong"));
+            if (val === s.answer) {
+              btn.classList.add("correct");
+              document.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+              fb.className = "feedback ok show";
+              fb.innerHTML = s.okMsg();
+              completedSteps.add(currentIndex);
+              if (btnNext) btnNext.disabled = false;
+            } else {
+              btn.classList.add("wrong");
+              totalMistakes++;
+              mistakeLog.push(`${s.id}:${val}`);
+              fb.className = "feedback err show";
+              fb.innerHTML = s.errMsg(val);
+            }
+          };
+        });
+      }
+
+      if (s.type === "puzzle" || s.type === "formula") {
+        const btnCheck = document.getElementById("btnCheck");
+        const fb = document.getElementById("fb");
+        btnCheck.onclick = () => {
+          const a = parseInt(document.getElementById("inA").value, 10);
+          const b = parseInt(document.getElementById("inB").value, 10);
+          if (a === s.ansA && b === s.ansB) {
+            completedSteps.add(currentIndex);
+            if (btnNext) btnNext.disabled = false;
+            btnCheck.disabled = true;
+            fb.className = "feedback ok show";
+            if (s.type === "puzzle") {
+              fb.innerHTML = `<strong>Correcte!</strong> ${s.explain()}`;
+              document.getElementById("puzzleReveal").innerHTML = `
+                <div class="cross-box">
+                  ${svgJoinedCompound(s.elA, s.oxA, s.ansA, s.elB, s.oxB, s.ansB)}
+                  <div class="cross-diagram">
+                    <div class="cross-el"><span class="ox-tag ox-pos">+${s.oxA}</span>${s.elA}</div>
+                    <div class="cross-el"><span class="ox-tag ox-neg">−${s.oxB}</span>${s.elB}</div>
+                    <span style="color:var(--primary);">⇄</span>
+                    <span>${mInline(s.formulaLatex)}</span>
+                  </div>
+                </div>
+              `;
+            } else {
+              fb.innerHTML = s.okMsg();
+            }
+          } else {
+            totalMistakes++;
+            mistakeLog.push(`${s.id}:${a}-${b}`);
+            fb.className = "feedback err show";
+            fb.innerHTML = s.type === "puzzle"
+              ? `No acaba d'encaixar! Mira quants sortints (${s.oxA}) i quants entrants (${s.oxB}) tenen les peces i busca la proporció més petita possible.`
+              : `Revisa-ho! Recorda creuar els nombres d'oxidació sense signe i simplificar si tots dos es poden dividir pel mateix nombre.`;
+          }
+        };
+      }
+
+      if (s.type === "summary") {
+        const btnSend = document.getElementById("btnSend");
+        const fbSend = document.getElementById("fbSend");
+        btnSend.onclick = async () => {
+          const name = document.getElementById("studentName").value.trim();
+          if (!name) {
+            fbSend.className = "feedback err show";
+            fbSend.textContent = "Si us plau, escriu el teu nom i llinatges abans d'enviar.";
+            return;
+          }
+          btnSend.disabled = true;
+          btnSend.textContent = "Enviant...";
+          const nota = Math.max(6, 10 - totalMistakes * 0.15).toFixed(2).replace('.', ',');
+          const payload = {
+            pestanya: "Compostos_Binaris",
+            nom: name,
+            completat: "Sí",
+            errades: totalMistakes,
+            nota: nota,
+            detallErrades: mistakeLog.length ? mistakeLog.join(", ") : "Cap errada"
+          };
+          try {
+            await fetch(SCRIPT_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            fbSend.className = "feedback ok show";
+            fbSend.innerHTML = `✅ Resultats enviats correctament per a <strong>${name}</strong>!`;
+            btnSend.textContent = "Enviat";
+          } catch (err) {
+            fbSend.className = "feedback err show";
+            fbSend.textContent = "Hi ha hagut un problema de connexió en enviar. Torna-ho a provar.";
+            btnSend.disabled = false;
+            btnSend.textContent = "📩 Envia els resultats";
+          }
+        };
+      }
+    }
+
+    // =========================================================================
+    // CANVI DE TEMA (LLUMINÓS / FOSC)
+    // =========================================================================
+    const btnTheme = document.getElementById("btnTheme");
+    btnTheme.onclick = () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      btnTheme.textContent = isDark ? "🌙 Mode fosc" : "☀️ Mode lluminós";
+    };
+
+    window.addEventListener("load", () => renderStep());
+  </script>
+</body>
+</html>
