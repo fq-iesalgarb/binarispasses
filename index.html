@@ -249,10 +249,10 @@
 
     /* Feedback compacte */
     .feedback {
-      margin-top: 0.65rem;
-      padding: 0.7rem 0.9rem;
+      margin-top: 0.55rem;
+      padding: 0.65rem 0.85rem;
       border-radius: 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.4;
       border: 1px solid transparent;
       display: none;
@@ -347,6 +347,84 @@
       50% { transform: scale(1.1); }
     }
 
+    /* Bloc 5: Repte final en 3 subpassos */
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .challenge-grid { grid-template-columns: 1fr; }
+    }
+    .substep-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.85rem;
+      transition: opacity 0.25s, border-color 0.25s;
+    }
+    .substep-box.locked {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .substep-box.done {
+      border-color: var(--ok);
+    }
+    .substep-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 0.45rem;
+    }
+    .ox-check-group {
+      margin: 0.45rem 0;
+    }
+    .ox-check-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+    .ox-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .ox-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.28rem 0.5rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .ox-chip input { accent-color: var(--primary); cursor: pointer; }
+    .formula-input-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .formula-input-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.5rem 0.7rem;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
     /* Barra de navegació inferior FIXA */
     .fixed-nav {
       position: fixed;
@@ -423,7 +501,7 @@
   <div class="progress-wrap">
     <div class="block-meta">
       <span id="blockLabel">Bloc 1 · El nombre d'oxidació</span>
-      <span id="stepCounter">1 / 23</span>
+      <span id="stepCounter">1 / 28</span>
     </div>
     <div class="progress-track">
       <div class="progress-fill" id="progressFill"></div>
@@ -521,7 +599,6 @@
       if (showArrow) {
         svg += `<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ef4444"/></marker></defs>`;
         if (arrowFromFToFr) {
-          // Fletxa que comença al fluor (F) i acaba al franci (Fr)
           svg += `<line x1="232" y1="26" x2="18" y2="${(rows - 1) * (ch + gap) + 12}" class="pt-arrow" marker-end="url(#arr)"/>`;
         } else {
           svg += `<line x1="25" y1="54" x2="232" y2="20" class="pt-arrow" marker-end="url(#arr)"/>`;
@@ -574,7 +651,7 @@
     }
 
     // =========================================================================
-    // DEFINICIÓ DE LES 23 PANTALLES
+    // DEFINICIÓ DE LES 28 PANTALLES
     // =========================================================================
     const steps = [
       // BLOC 1
@@ -886,10 +963,119 @@
         formulaLatex: "\\text{CoN}",
         okMsg: () => `Brillant! ${mInline('\\text{Co}_3\\text{N}_3')} se simplifica a ${mInline('\\text{CoN}')}.`
       },
+      // Pantalla 23 reconvertida en resum intermedi
       {
-        block: "Bloc 4 · Resum i enviament",
+        block: "Bloc 4 · Resum de les regles d'or",
+        type: "info",
+        title: "Repàs ràpid abans del repte final",
+        render: () => `
+          <div class="split-layout">
+            <div class="col-visual">
+              <div class="visual-box" style="text-align:left;align-items:flex-start;gap:0.65rem;padding:1.1rem;">
+                <p><strong>1. Nombre d'oxidació i valència:</strong> El nombre d'oxidació és la càrrega per assolir l'octet. Sense signe s'anomena <strong>valència</strong>. Consulta la <a href="${PT_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;">taula periòdica ↗</a>.</p>
+                <p><strong>2. Electronegativitat:</strong> Creix cap a la dreta i cap amunt (màxima al fluor ${mInline('\\text{F}')}).</p>
+                <p><strong>3. Composts binaris:</strong> El més electronegatiu va <strong>a la dreta</strong>. Creuam valències, no escrivim el ${mInline('1')} i <strong>simplificam sempre</strong>.</p>
+              </div>
+            </div>
+            <div class="col-action">
+              <p class="lead">Ja domines tots els passos per separat! Ara arriba el moment de posar-ho tot en pràctica al <strong>Bloc 5 · Repte final</strong>.</p>
+              <p class="lead">En les properes pantalles hauràs de resoldre <strong>3 compostos complets</strong> sense peces de trencaclosques, consultant directament la taula periòdica.</p>
+            </div>
+          </div>
+        `
+      },
+
+      // BLOC 5 · REPTE FINAL (Pantalles 24 a 28)
+      {
+        block: "Bloc 5 · Repte final",
+        type: "info",
+        title: "Instruccions del repte final",
+        render: () => `
+          <div class="split-layout">
+            <div class="col-visual">
+              <div class="visual-box" style="padding:1.25rem;gap:0.65rem;">
+                <p class="lead" style="margin:0;">Per a cada parella d'elements hauràs de completar <strong>3 subpassos</strong>:</p>
+                <p class="muted" style="text-align:left;"><strong>1.</strong> Triar quin element va <strong>a la dreta</strong> (el més electronegatiu).<br>
+                <strong>2.</strong> Cercar a la taula periòdica <strong>tots</strong> els nombres d'oxidació de cada element.<br>
+                <strong>3.</strong> Escriure la <strong>fórmula química</strong> (sense espais, ex: ${mInline('\\text{H}_2\\text{O}')} &rarr; <code>H2O</code>).</p>
+                <a class="btn btn-primary btn-sm" href="${PT_URL}" target="_blank" rel="noopener noreferrer">📊 Obre la taula periòdica ↗</a>
+              </div>
+            </div>
+            <div class="col-action">
+              <p class="lead">Ara toca demostrar tot el que saps <strong>sense peces de trencaclosques</strong>! Quan superis els 3 reptes, podràs veure la teva nota i enviar els resultats.</p>
+              <p class="muted">Assegura't de tenir la taula periòdica oberta en una altra pestanya abans de començar.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        block: "Bloc 5 · Repte final",
+        type: "challenge",
+        id: "ch_Cu_S",
+        title: "Repte 1: Sofre (S) i Coure (Cu)",
+        elLeftPrompt: "sofre (S)",
+        elRightPrompt: "coure (Cu)",
+        rightOptions: ["S", "Cu"],
+        rightAnswer: "S",
+        rightErrMsg: "Revisa la taula periòdica: el sofre està molt més a la dreta i amunt que el coure, per tant és més electronegatiu.",
+        oxElements: [
+          { sym: "Cu", name: "Coure (Cu)", choices: ["−2", "−1", "+1", "+2", "+3", "+4"], correct: ["+1", "+2"] },
+          { sym: "S", name: "Sofre (S)", choices: ["−2", "−1", "+2", "+4", "+6", "+3"], correct: ["−2", "+2", "+4", "+6"] }
+        ],
+        formulaPrompt: () => `En aquest cas concret, el coure actuarà amb ${mInline('+1')} i el sofre amb ${mInline('-2')}. Escriu la fórmula resultant (sense espais, ex: <code>H2O</code>):`,
+        formulaAnswers: ["Cu2S"],
+        formulaLatex: "\\text{Cu}_2\\text{S}",
+        formulaOkMsg: () => `Perfecte! Creuant les valències (${mInline('1')} i ${mInline('2')}) i posant el sofre a la dreta obtenim ${mInline('\\text{Cu}_2\\text{S}')}.`,
+        formulaErrMsg: (val) => `Revisa l'ordre (el més electronegatiu a la dreta), recorda creuar les valències i no escriure el ${mInline('1')}.`
+      },
+      {
+        block: "Bloc 5 · Repte final",
+        type: "challenge",
+        id: "ch_Pt_C",
+        title: "Repte 2: Platí (Pt) i Carboni (C)",
+        elLeftPrompt: "platí (Pt)",
+        elRightPrompt: "carboni (C)",
+        rightOptions: ["Pt", "C"],
+        rightAnswer: "C",
+        rightErrMsg: "Comprova la taula periòdica: el carboni està molt més a la dreta i amunt que el platí, per tant és més electronegatiu.",
+        oxElements: [
+          { sym: "Pt", name: "Platí (Pt)", choices: ["−2", "+1", "+2", "+3", "+4", "−4"], correct: ["+2", "+4"] },
+          { sym: "C", name: "Carboni (C)", choices: ["−4", "−2", "+1", "+2", "+3", "+4"], correct: ["+2", "+4", "−4"] }
+        ],
+        formulaPrompt: () => `En aquest cas concret, el platí actuarà amb ${mInline('+2')} i el carboni amb ${mInline('-4')}. Escriu la fórmula resultant:`,
+        formulaAnswers: ["Pt2C"],
+        formulaLatex: "\\text{Pt}_2\\text{C}",
+        formulaOkMsg: () => `Brillant! Creuant (${mInline('Pt_4C_2')}) i simplificant per ${mInline('2')} obtenim ${mInline('\\text{Pt}_2\\text{C}')}.`,
+        formulaErrMsg: (val) => val.toLowerCase() === "pt4c2"
+          ? `Gairebé! Has creuat bé les valències, però <strong>recorda simplificar sempre</strong> que es pugui (${mInline('4')} i ${mInline('2')} es poden dividir per ${mInline('2')}).`
+          : `Revisa l'ordre (el carboni a la dreta), creua les valències (${mInline('2')} i ${mInline('4')}) i simplifica!`
+      },
+      {
+        block: "Bloc 5 · Repte final",
+        type: "challenge",
+        id: "ch_Te_F",
+        title: "Repte 3: Fluor (F) i Tel·luri (Te)",
+        elLeftPrompt: "fluor (F)",
+        elRightPrompt: "tel·luri (Te)",
+        rightOptions: ["F", "Te"],
+        rightAnswer: "F",
+        rightErrMsg: "Recorda que el fluor (dalt a la dreta) és l'element més electronegatiu de tota la taula periòdica!",
+        oxElements: [
+          { sym: "Te", name: "Tel·luri (Te)", choices: ["−2", "−1", "+1", "+2", "+3", "+4", "+6"], correct: ["+2", "+4", "+6", "−2"] },
+          { sym: "F", name: "Fluor (F)", choices: ["−2", "−1", "+1", "+2", "+3", "+5", "+7"], correct: ["+1", "+3", "+5", "+7", "−1"] }
+        ],
+        formulaPrompt: () => `En aquest cas concret, el tel·luri actuarà amb ${mInline('+2')} i el fluor amb ${mInline('-1')}. Escriu la fórmula resultant:`,
+        formulaAnswers: ["TeF2"],
+        formulaLatex: "\\text{TeF}_2",
+        formulaOkMsg: () => `Excel·lent! El fluor és més electronegatiu (va a la dreta) i creuant les valències obtenim ${mInline('\\text{TeF}_2')}.`,
+        formulaErrMsg: () => `Revisa que el fluor vagi a la dreta, creua les valències (${mInline('2')} i ${mInline('1')}) i no escriguis el ${mInline('1')}.`
+      },
+
+      // Pantalla 28 · Enhorabona i enviament final
+      {
+        block: "Bloc 5 · Resultats i enviament",
         type: "summary",
-        title: "Enhorabona! Has completat la lliçó"
+        title: "Enhorabona! Has completat tota la lliçó"
       }
     ];
 
@@ -912,7 +1098,7 @@
         btnNext.disabled = !completedSteps.has(currentIndex);
         navHint.textContent = completedSteps.has(currentIndex)
           ? "Pots avançar a la passa següent"
-          : "Respon la pregunta per avançar";
+          : "Completa l'activitat per avançar";
       } else {
         btnNext.textContent = "↺ Torna a començar";
         btnNext.className = "btn";
@@ -1004,15 +1190,53 @@
               <div class="feedback" id="fb"></div>
             </div>
           </div>`;
+      } else if (s.type === "challenge") {
+        const rightOpts = s.rightOptions.map(opt => `<button class="opt-btn" type="button" data-val="${opt}">${opt}</button>`).join("");
+        const oxHtml = s.oxElements.map(el => `
+          <div class="ox-check-group">
+            <span class="ox-check-label">${el.name}:</span>
+            <div class="ox-checks">
+              ${el.choices.map(c => `
+                <label class="ox-chip">
+                  <input type="checkbox" data-el="${el.sym}" value="${c}" />
+                  <span>${c}</span>
+                </label>`).join("")}
+            </div>
+          </div>`).join("");
+
+        html += `
+          <div class="challenge-grid">
+            <div class="substep-box" id="sub1">
+              <div class="substep-title">Subpàs 1 · Quin va a la dreta?</div>
+              <p class="muted">Si combinam <strong>${s.elLeftPrompt}</strong> i <strong>${s.elRightPrompt}</strong>, quin element s'escriu a la dreta?</p>
+              <div class="options-grid" style="margin-top:0.55rem;">${rightOpts}</div>
+              <div class="feedback" id="fb1"></div>
+            </div>
+            <div class="substep-box locked" id="sub2">
+              <div class="substep-title">Subpàs 2 · Nombres d'oxidació</div>
+              <p class="muted">Consulta la taula periòdica i marca <strong>tots</strong> els nombres d'oxidació possibles:</p>
+              ${oxHtml}
+              <button class="btn btn-primary btn-sm" id="btnCheckOx" type="button" style="width:100%;margin-top:0.4rem;">Comprova els nombres</button>
+              <div class="feedback" id="fb2"></div>
+            </div>
+            <div class="substep-box locked" id="sub3">
+              <div class="substep-title">Subpàs 3 · Fórmula final</div>
+              <p class="muted">${s.formulaPrompt()}</p>
+              <div class="formula-input-row">
+                <input type="text" id="inFormula" placeholder="Ex: NaCl" autocomplete="off" />
+                <button class="btn btn-primary btn-sm" id="btnCheckFormula" type="button">Comprova</button>
+              </div>
+              <div class="feedback" id="fb3"></div>
+            </div>
+          </div>`;
       } else if (s.type === "summary") {
         const nota = Math.max(6, 10 - totalMistakes * 0.15).toFixed(2).replace('.', ',');
         html += `
           <div class="split-layout">
             <div class="col-visual">
-              <div class="visual-box" style="text-align:left;align-items:flex-start;gap:0.55rem;">
-                <p><strong>1. Nombre d'oxidació i valència:</strong> El nombre d'oxidació és la càrrega per assolir l'octet. Sense signe s'anomena <strong>valència</strong>. Consulta la <a href="${PT_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;">taula periòdica ↗</a>.</p>
-                <p><strong>2. Electronegativitat:</strong> Creix cap a la dreta i cap amunt (màxima al fluor ${mInline('\\text{F}')}).</p>
-                <p><strong>3. Composts binaris:</strong> El més electronegatiu va <strong>a la dreta</strong>. Creuam valències, no escrivim el ${mInline('1')} i <strong>simplificam sempre</strong>.</p>
+              <div class="visual-box" style="text-align:left;align-items:flex-start;gap:0.55rem;padding:1.1rem;">
+                <p><strong>Has superat tots els blocs!</strong> Ja saps deduir el nombre d'oxidació, aplicar l'electronegativitat i formular compostos binaris consultant la <a href="${PT_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;">taula periòdica ↗</a>.</p>
+                <p class="muted">Ara introdueix el teu nom i llinatges per deixar constància de la tasca completada.</p>
               </div>
             </div>
             <div class="col-action">
@@ -1094,6 +1318,91 @@
               ? `No acaba d'encaixar! Mira quants sortints (${s.oxA}) i quants entrants (${s.oxB}) tenen les peces.`
               : `Revisa-ho! Recorda creuar les valències (nombres d'oxidació sense signe) i simplificar si es pot.`;
           }
+        };
+      }
+
+      if (s.type === "challenge") {
+        const sub1 = document.getElementById("sub1");
+        const sub2 = document.getElementById("sub2");
+        const sub3 = document.getElementById("sub3");
+        const fb1 = document.getElementById("fb1");
+        const fb2 = document.getElementById("fb2");
+        const fb3 = document.getElementById("fb3");
+
+        // Subpàs 1: ordre dreta/esquerra
+        sub1.querySelectorAll(".opt-btn").forEach(btn => {
+          btn.onclick = () => {
+            const val = btn.dataset.val;
+            sub1.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("wrong"));
+            if (val === s.rightAnswer) {
+              btn.classList.add("correct");
+              sub1.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+              sub1.classList.add("done");
+              fb1.className = "feedback ok show";
+              fb1.innerHTML = `Correcte! <strong>${s.rightAnswer}</strong> va a la dreta.`;
+              sub2.classList.remove("locked");
+            } else {
+              btn.classList.add("wrong");
+              totalMistakes++;
+              mistakeLog.push(`${s.id}_pos:${val}`);
+              fb1.className = "feedback err show";
+              fb1.innerHTML = s.rightErrMsg;
+            }
+          };
+        });
+
+        // Subpàs 2: selecció múltiple de nombres d'oxidació
+        const btnCheckOx = document.getElementById("btnCheckOx");
+        btnCheckOx.onclick = () => {
+          let allOk = true;
+          s.oxElements.forEach(el => {
+            const checked = Array.from(sub2.querySelectorAll(`input[data-el="${el.sym}"]:checked`))
+              .map(inp => inp.value)
+              .sort();
+            const target = [...el.correct].sort();
+            if (checked.length !== target.length || checked.some((v, i) => v !== target[i])) {
+              allOk = false;
+            }
+          });
+          if (allOk) {
+            btnCheckOx.disabled = true;
+            sub2.querySelectorAll("input").forEach(i => i.disabled = true);
+            sub2.classList.add("done");
+            fb2.className = "feedback ok show";
+            fb2.innerHTML = `Perfecte! Has trobat tots els nombres d'oxidació a la taula periòdica.`;
+            sub3.classList.remove("locked");
+          } else {
+            totalMistakes++;
+            mistakeLog.push(`${s.id}_ox`);
+            fb2.className = "feedback err show";
+            fb2.innerHTML = `Falta algun nombre o n'hi ha algun de sobrant. Fixa't tant en els nombres comuns de dalt del grup com en els de dins la cel·la!`;
+          }
+        };
+
+        // Subpàs 3: escriptura lliure de la fórmula
+        const btnCheckFormula = document.getElementById("btnCheckFormula");
+        const inFormula = document.getElementById("inFormula");
+        const checkFormula = () => {
+          const val = inFormula.value.trim().replace(/\s+/g, "");
+          if (!val) return;
+          if (s.formulaAnswers.includes(val)) {
+            btnCheckFormula.disabled = true;
+            inFormula.disabled = true;
+            sub3.classList.add("done");
+            fb3.className = "feedback ok show";
+            fb3.innerHTML = s.formulaOkMsg();
+            completedSteps.add(currentIndex);
+            updateFixedNav();
+          } else {
+            totalMistakes++;
+            mistakeLog.push(`${s.id}_fm:${val}`);
+            fb3.className = "feedback err show";
+            fb3.innerHTML = s.formulaErrMsg(val);
+          }
+        };
+        btnCheckFormula.onclick = checkFormula;
+        inFormula.onkeydown = (e) => {
+          if (e.key === "Enter") checkFormula();
         };
       }
 
